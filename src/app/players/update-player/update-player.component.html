@@ -1,0 +1,60 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-zinc-100 p-8 flex items-center justify-center">
+  <div class="w-full max-w-2xl bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+    <div class="mb-8">
+      <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 tracking-tight">Update Player</h1>
+      <p class="text-gray-500 mt-2">Modify player details and team assignment.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-6">
+      
+      <!-- Name Field -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Player Name</mat-label>
+        <input matInput formControlName="name" placeholder="Enter player name">
+        <mat-icon matSuffix class="text-gray-400">person</mat-icon>
+        <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required</mat-error>
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Team Field -->
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Team</mat-label>
+          <mat-select formControlName="team">
+            <mat-option *ngFor="let team of teams$ | async" [value]="team.id">
+              {{ team.name }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('team')?.hasError('required')">Team is required</mat-error>
+        </mat-form-field>
+
+        <!-- Position Field -->
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Position</mat-label>
+          <mat-select formControlName="position">
+            <mat-option value="Batsman">Batsman</mat-option>
+            <mat-option value="Bowler">Bowler</mat-option>
+            <mat-option value="All-Rounder">All-Rounder</mat-option>
+            <mat-option value="WicketKeeper">WicketKeeper</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Profile Picture URL -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Profile Picture URL</mat-label>
+        <input matInput formControlName="profilePictureUrl" placeholder="https://example.com/image.jpg">
+        <mat-icon matSuffix class="text-gray-400">image</mat-icon>
+      </mat-form-field>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end gap-4 mt-4">
+        <button type="button" mat-button (click)="onCancel()" class="text-gray-600 hover:bg-gray-50 px-6 h-12 rounded-xl">
+          Cancel
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid" class="h-12 px-8 rounded-xl !bg-gradient-to-r !from-blue-600 !to-blue-700 !text-white shadow-md transition-all hover:shadow-lg transform hover:-translate-y-0.5">
+          Update Player
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

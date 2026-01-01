@@ -1,0 +1,114 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-zinc-100 p-8 flex items-center justify-center">
+  <div *ngIf="player$ | async as player; else loading" class="w-full max-w-4xl">
+    <mat-card class="shadow-2xl rounded-3xl overflow-hidden border border-white/50">
+      
+      <!-- Header / Cover -->
+      <div class="h-64 bg-gradient-to-r from-blue-600 to-indigo-700 relative overflow-hidden">
+        <!-- Decorative circles -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-white/10 blur-3xl"></div>
+        
+        <button mat-icon-button (click)="goBack()" class="absolute top-6 left-6 text-white bg-white/20 hover:bg-white/30 backdrop-blur-sm transition-all">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+      </div>
+
+      <div class="relative px-8 pb-8">
+        <!-- Profile Image & Basic Info Container -->
+        <div class="flex flex-col md:flex-row items-start gap-6 -mt-20">
+          
+          <!-- Avatar -->
+          <div class="relative">
+            <div class="w-40 h-40 rounded-2xl bg-white p-1 shadow-xl ring-1 ring-gray-100">
+              <div class="w-full h-full rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center">
+                 <img *ngIf="player.profilePictureUrl" [src]="player.profilePictureUrl" alt="Profile" class="w-full h-full object-cover">
+                 <span *ngIf="!player.profilePictureUrl" class="text-6xl text-gray-300 font-bold">{{ player.name?.charAt(0) | uppercase }}</span>
+              </div>
+            </div>
+            <div class="absolute bottom-2 right-2 bg-green-500 w-5 h-5 rounded-full border-4 border-white" title="Active"></div>
+          </div>
+
+          <!-- Name & Role -->
+          <div class="pt-2 md:pt-24 flex-1">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight">{{ player.name }}</h1>
+                <div class="flex items-center gap-3 mt-2">
+                  <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-sm font-bold uppercase tracking-wide border border-blue-100">
+                    {{ player.position }}
+                  </span>
+                  <span class="flex items-center gap-1 text-gray-500 text-sm font-medium">
+                    <mat-icon class="text-base h-4 w-4">place</mat-icon> India
+                  </span>
+                </div>
+              </div>
+              
+              <div class="flex gap-3">
+                <button mat-stroked-button color="primary" class="rounded-xl" (click)="editPlayer(player)">
+                  <mat-icon class="mr-2">edit</mat-icon> Edit Profile
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-10">
+          
+          <!-- Left Column: Info -->
+          <div class="md:col-span-1 space-y-6">
+            <div class="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+              <h3 class="text-gray-900 font-bold text-lg mb-4 flex items-center gap-2">
+                <mat-icon class="text-blue-500">info</mat-icon> Player Details
+              </h3>
+              <div class="space-y-4">
+                <div>
+                  <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Team</div>
+                  <div class="text-gray-900 font-medium text-lg mt-1">{{ player.teamName }}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Player ID</div>
+                  <div class="text-gray-900 font-mono text-sm mt-1 bg-white px-2 py-1 rounded border border-gray-200 inline-block">{{ player.id }}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Batting Style</div>
+                  <div class="text-gray-900 font-medium mt-1">Right-Handed Bat</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Stats (Dummy) -->
+          <div class="md:col-span-2">
+            <h3 class="text-gray-900 font-bold text-lg mb-4">Career Statistics</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow text-center">
+                <div class="text-3xl font-extrabold text-blue-600">145</div>
+                <div class="text-xs text-gray-500 uppercase font-semibold mt-1">Matches</div>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow text-center">
+                <div class="text-3xl font-extrabold text-indigo-600">4,520</div>
+                <div class="text-xs text-gray-500 uppercase font-semibold mt-1">Runs</div>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow text-center">
+                <div class="text-3xl font-extrabold text-purple-600">42.5</div>
+                <div class="text-xs text-gray-500 uppercase font-semibold mt-1">Average</div>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow text-center">
+                <div class="text-3xl font-extrabold text-pink-600">138.2</div>
+                <div class="text-xs text-gray-500 uppercase font-semibold mt-1">Strike Rate</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <ng-template #loading>
+    <div class="flex flex-col items-center gap-4">
+      <div class="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+      <p class="text-gray-500 font-medium">Loading player profile...</p>
+    </div>
+  </ng-template>
+</div>

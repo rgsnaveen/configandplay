@@ -1,0 +1,90 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-zinc-100 p-8" *ngIf="team$ | async as team">
+  <div class="max-w-5xl mx-auto">
+    <!-- Back Button -->
+    <button mat-button (click)="goBack()" class="mb-6 text-slate-600 hover:text-blue-600 transition-colors">
+      <mat-icon class="mr-2">arrow_back</mat-icon> Back to Teams
+    </button>
+
+    <!-- Header Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+      <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 opacity-10 transform translate-x-10 -translate-y-10">
+          <mat-icon class="text-[150px] w-[150px] h-[150px]">groups</mat-icon>
+        </div>
+        <div class="flex flex-col md:flex-row items-center gap-6 relative z-10">
+          <div class="h-24 w-24 rounded-full bg-white/20 backdrop-blur-md border-4 border-white/30 flex items-center justify-center shadow-inner">
+            <span class="text-4xl font-bold">{{ team.name.charAt(0) | uppercase }}</span>
+          </div>
+          <div class="text-center md:text-left">
+            <h1 class="text-4xl font-extrabold tracking-tight">{{ team.name }}</h1>
+            <div class="flex items-center justify-center md:justify-start gap-3 mt-2 text-blue-100">
+              <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-mono backdrop-blur-sm">ID: {{ team.id }}</span>
+              <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold backdrop-blur-sm">{{ team.players?.length || 0 }} Players</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Stats Row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-100 border-b border-gray-100">
+        <div class="p-6 text-center group hover:bg-gray-50 transition-colors">
+          <div class="text-3xl font-bold text-gray-800 group-hover:text-blue-600 transition-colors">{{ getRoleCount(team.players, 'Batsman') }}</div>
+          <div class="text-xs text-gray-400 uppercase font-bold tracking-wider mt-1">Batsmen</div>
+        </div>
+        <div class="p-6 text-center group hover:bg-gray-50 transition-colors">
+          <div class="text-3xl font-bold text-gray-800 group-hover:text-blue-600 transition-colors">{{ getRoleCount(team.players, 'Bowler') }}</div>
+          <div class="text-xs text-gray-400 uppercase font-bold tracking-wider mt-1">Bowlers</div>
+        </div>
+        <div class="p-6 text-center group hover:bg-gray-50 transition-colors">
+          <div class="text-3xl font-bold text-gray-800 group-hover:text-blue-600 transition-colors">{{ getRoleCount(team.players, 'All-Rounder') }}</div>
+          <div class="text-xs text-gray-400 uppercase font-bold tracking-wider mt-1">All-Rounders</div>
+        </div>
+        <div class="p-6 text-center group hover:bg-gray-50 transition-colors">
+          <div class="text-3xl font-bold text-gray-800 group-hover:text-blue-600 transition-colors">{{ getRoleCount(team.players, 'WicketKeeper') }}</div>
+          <div class="text-xs text-gray-400 uppercase font-bold tracking-wider mt-1">Keepers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Roster Grid -->
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+      <span class="w-1.5 h-8 bg-blue-600 rounded-full block"></span>
+      Team Roster
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <mat-card *ngFor="let player of team.players" class="group shadow-sm hover:shadow-md transition-all duration-200 border-0 bg-white rounded-xl overflow-hidden">
+        <div class="p-4 flex items-center gap-4 relative">
+          <!-- Badges -->
+          <div class="absolute top-2 right-2 flex gap-1">
+            <span *ngIf="player.isCaptain" class="bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm border border-yellow-200">C</span>
+            <span *ngIf="player.isViceCaptain" class="bg-gray-300 text-gray-800 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm border border-gray-200">VC</span>
+          </div>
+
+          <div class="h-14 w-14 rounded-full bg-gray-100 flex-shrink-0 overflow-hidden border-2 border-white shadow-sm group-hover:border-blue-100 transition-colors relative">
+            <img *ngIf="player.profilePictureUrl" [src]="player.profilePictureUrl" class="w-full h-full object-cover">
+            <span *ngIf="!player.profilePictureUrl" class="flex items-center justify-center w-full h-full text-gray-400 font-bold text-lg">{{ player.name.charAt(0) }}</span>
+          </div>
+          <div>
+            <div class="font-bold text-gray-800 text-lg group-hover:text-blue-600 transition-colors">{{ player.name }}</div>
+            <div class="text-xs font-semibold text-indigo-500 uppercase tracking-wide bg-indigo-50 px-2 py-0.5 rounded-md inline-block mt-1">{{ player.position }}</div>
+          </div>
+        </div>
+        
+        <!-- Action Buttons (Visible on Hover or if active) -->
+        <div class="px-4 pb-4 pt-0 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          <button class="flex-1 text-xs py-1.5 rounded border border-gray-200 hover:bg-yellow-50 hover:border-yellow-200 hover:text-yellow-700 font-medium transition-colors" 
+                  [class.bg-yellow-50]="player.isCaptain" [class.border-yellow-200]="player.isCaptain" [class.text-yellow-700]="player.isCaptain" (click)="setCaptain(player, team)">Make Captain</button>
+          <button class="flex-1 text-xs py-1.5 rounded border border-gray-200 hover:bg-gray-100 hover:border-gray-300 hover:text-gray-700 font-medium transition-colors"
+                  [class.bg-gray-100]="player.isViceCaptain" [class.border-gray-300]="player.isViceCaptain" [class.text-gray-700]="player.isViceCaptain" (click)="setViceCaptain(player, team)">Make VC</button>
+          </div>
+      </mat-card>
+
+      <!-- Empty State for Players -->
+      <div *ngIf="!team.players?.length" class="col-span-full py-12 text-center bg-white rounded-xl border border-dashed border-gray-300">
+        <mat-icon class="text-4xl text-gray-300 mb-2">person_off</mat-icon>
+        <p class="text-gray-500">No players assigned to this team yet.</p>
+      </div>
+    </div>
+  </div>
+</div>

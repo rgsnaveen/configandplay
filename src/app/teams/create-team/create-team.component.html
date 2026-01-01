@@ -1,0 +1,20 @@
+<h3 mat-dialog-title class="text-xl font-bold mb-0 py-2.5 px-5 mb-0">Create New Team</h3>
+<form [formGroup]="teamForm" (ngSubmit)="onSubmit()" class="space-y-4 p-4 pt-0">
+
+  <mat-form-field appearance="fill" class="w-full">
+    <mat-label>Team Name</mat-label>
+    <input matInput formControlName="name" required class="border rounded p-2" />
+  </mat-form-field>
+
+  <div mat-dialog-actions class="flex justify-end space-x-2">
+    <button type="button" class="py-2 px-4 rounded border border-gray-300 hover:bg-gray-100" (click)="onCancel()">Cancel</button>
+    <button 
+      type="submit" 
+      class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded" 
+      [disabled]="teamForm.invalid"
+    >
+      Create
+    </button>
+  </div>
+
+</form>

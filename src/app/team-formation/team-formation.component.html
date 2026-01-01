@@ -1,0 +1,277 @@
+<div class="p-6 bg-gray-50 min-h-screen">
+  <h1 class="text-3xl font-bold text-blue-600 mb-6">Create Your Team</h1>
+
+  <!-- Step 1: Configuration (Only visible if total is 0) -->
+  <div *ngIf="(totalNeeded$ | async) === 0" class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-semibold mb-4">Start New Formation</h2>
+    <form [formGroup]="configForm" (ngSubmit)="setTotal()" class="flex flex-col gap-4">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <mat-form-field appearance="fill">
+          <mat-label>Select Team A</mat-label>
+          <mat-select formControlName="teamA">
+            <mat-option *ngFor="let team of teams$ | async" [value]="team.id">{{ team.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="fill">
+          <mat-label>Max Players (Team A)</mat-label>
+          <input matInput type="number" formControlName="teamAMax">
+        </mat-form-field>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <mat-form-field appearance="fill">
+          <mat-label>Select Team B</mat-label>
+          <mat-select formControlName="teamB">
+            <mat-option *ngFor="let team of teams$ | async" [value]="team.id" [disabled]="team.id === configForm.get('teamA')?.value">{{ team.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="fill">
+          <mat-label>Max Players (Team B)</mat-label>
+          <input matInput type="number" formControlName="teamBMax">
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Total Players Required</mat-label>
+        <input matInput type="number" formControlName="totalPlayers">
+        <mat-error *ngIf="configForm.get('totalPlayers')?.hasError('required')">Total is required</mat-error>
+        <mat-error *ngIf="configForm.get('totalPlayers')?.hasError('min')">Must be at least 1</mat-error>
+      </mat-form-field>
+      <button mat-raised-button color="primary" type="submit" [disabled]="configForm.invalid">
+        Start Formation
+      </button>
+    </form>
+  </div>
+
+  <!-- Step 2: Selection Process -->
+  <div *ngIf="((totalNeeded$ | async) || 0) > 0" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- Left Column: Formed Team List (Team Preview) -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="bg-blue-600 text-white p-4 flex justify-between items-center">
+          <h2 class="text-xl font-bold">Team Preview</h2>
+          <div class="flex items-center gap-3">
+            <button (click)="clearSquad()" *ngIf="(formedTeam$ | async)?.length" 
+              class="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-full shadow-md transition-all hover:shadow-lg transform hover:-translate-y-0.5 border border-red-400">
+              <mat-icon class="scale-90">delete_sweep</mat-icon>
+              <span class="text-sm font-bold">Reset Team</span>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Team Composition Summary -->
+        <div class="bg-gray-50 border-b border-gray-200 p-4 text-sm">
+          <div class="grid grid-cols-2 gap-4">
+            <div *ngIf="selectedTeamA">
+              <div class="font-bold text-gray-700 mb-2 border-b pb-1">{{ getTeamName(selectedTeamA) }} <span class="text-gray-500 font-normal">({{ getTeamCount(selectedTeamA) }}/{{ maxTeamA }})</span></div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-gray-600">
+                <div>BAT: <span class="font-semibold text-gray-800">{{ getRoleCount(selectedTeamA, 'Batsman') }}</span></div>
+                <div>BWL: <span class="font-semibold text-gray-800">{{ getRoleCount(selectedTeamA, 'Bowler') }}</span></div>
+                <div>AR: <span class="font-semibold text-gray-800">{{ getRoleCount(selectedTeamA, 'All-Rounder') }}</span></div>
+                <div>WK: <span class="font-semibold text-gray-800">{{ getRoleCount(selectedTeamA, 'WicketKeeper') }}</span></div>
+              </div>
+            </div>
+            <div *ngIf="selectedTeamB">
+              <div class="font-bold text-gray-700 mb-2 border-b pb-1">{{ getTeamName(selectedTeamB) }} <span class="text-gray-500 font-normal">({{ getTeamCount(selectedTeamB) }}/{{ maxTeamB }})</span></div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-gray-600">
+                <div>BAT: <span class="font-semibold text-gray-800">{{ getRoleCount(selectedTeamB, 'Batsman') }}</span></div>
+                <div>BWL: <span class="font-semibold text-gray-800">{{ getRoleCount(selectedTeamB, 'Bowler') }}</span></div>
+                <div>AR: <span class="font-semibold text-gray-800">{{ getRoleCount(selectedTeamB, 'All-Rounder') }}</span></div>
+                <div>WK: <span class="font-semibold text-gray-800">{{ getRoleCount(selectedTeamB, 'WicketKeeper') }}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <mat-accordion multi>
+          <mat-expansion-panel [expanded]="true">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                Selected Players
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="pt-2">
+              <div *ngIf="(formedTeam$ | async)?.length === 0" class="text-center text-gray-500 py-8">
+                Select players from the list to build your team.
+              </div>
+              <div class="flex flex-col gap-2">
+                <div *ngFor="let player of formedTeam$ | async" class="flex items-center justify-between p-2 bg-gray-50 rounded border border-gray-200 shadow-sm">
+                  <div class="flex items-center gap-2">
+                    <div class="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-bold overflow-hidden flex-shrink-0">
+                      <img *ngIf="player.profilePictureUrl" [src]="player.profilePictureUrl" class="w-full h-full object-cover">
+                      <span *ngIf="!player.profilePictureUrl">{{ player.name.charAt(0) | uppercase }}</span>
+                    </div>
+                    <div class="text-sm font-medium text-gray-800 flex items-center gap-1">
+                      {{ player.name }}
+                      <span *ngIf="player.isCaptain" class="bg-yellow-400 text-yellow-900 text-[10px] font-bold px-1.5 rounded-full shadow-sm border border-yellow-200" title="Captain">C</span>
+                      <span *ngIf="player.isViceCaptain" class="bg-gray-300 text-gray-800 text-[10px] font-bold px-1.5 rounded-full shadow-sm border border-gray-200" title="Vice-Captain">VC</span>
+                    </div>
+                  </div>
+                  <div class="text-xs font-bold text-gray-500 uppercase">{{ player.position.substring(0, 3) }}</div>
+                </div>
+              </div>
+            </div>
+          </mat-expansion-panel>
+          <mat-expansion-panel [expanded]="true">
+            <mat-expansion-panel-header>
+              <mat-panel-title>Field View</mat-panel-title>
+            </mat-expansion-panel-header>
+            
+            <div class="relative bg-gradient-to-b from-green-700 to-green-600 rounded-lg overflow-hidden shadow-inner border-2 border-green-800" style="height: 600px;">
+               <!-- Pitch / Ground decoration -->
+               <div class="absolute inset-0 opacity-30 pointer-events-none">
+                  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-full bg-yellow-100/20 border-x border-white/20"></div>
+                  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 border-2 border-white/40 rounded-full -mt-32"></div>
+                  <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-64 border-2 border-white/40 rounded-full -mb-32"></div>
+                  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-px bg-white/20"></div>
+               </div>
+
+               <div class="relative h-full flex flex-col justify-between py-8 px-4">
+                  <!-- Wicket Keepers -->
+                  <div class="flex justify-center gap-8">
+                     <div *ngFor="let p of getSelectedPlayersByRole('WicketKeeper')" class="flex flex-col items-center transform hover:scale-110 transition-transform cursor-pointer">
+                        <div class="relative z-10">
+                           <div class="w-12 h-12 rounded-full border-2 overflow-hidden shadow-lg" [ngClass]="p.team === selectedTeamA ? 'bg-black border-white' : 'bg-white border-black'">
+                              <img *ngIf="p.profilePictureUrl" [src]="p.profilePictureUrl" class="w-full h-full object-cover grayscale">
+                              <span *ngIf="!p.profilePictureUrl" class="flex items-center justify-center w-full h-full font-bold text-xs" [ngClass]="p.team === selectedTeamA ? 'bg-black text-white' : 'bg-white text-black'">{{ p.name.charAt(0) }}</span>
+                           </div>
+                           <span *ngIf="p.isCaptain" class="absolute -top-1 -right-1 bg-yellow-400 text-yellow-900 text-[8px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm border border-yellow-200 z-20">C</span>
+                           <span *ngIf="p.isViceCaptain" class="absolute -top-1 -right-1 bg-gray-300 text-gray-800 text-[8px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm border border-gray-200 z-20">VC</span>
+                        </div>
+                        <div class="text-[10px] px-2 py-0.5 rounded mt-1 font-bold uppercase tracking-tighter shadow-md border border-white/20" [ngClass]="p.team === selectedTeamA ? 'bg-black text-white' : 'bg-white text-black'">{{ p.name }}</div>
+                        <div class="text-[9px] text-white font-bold drop-shadow-md mt-0.5">WK</div>
+                     </div>
+                  </div>
+
+                  <!-- Batsmen -->
+                  <div class="flex justify-center gap-6 flex-wrap">
+                     <div *ngFor="let p of getSelectedPlayersByRole('Batsman')" class="flex flex-col items-center transform hover:scale-110 transition-transform cursor-pointer">
+                        <div class="relative z-10">
+                           <div class="w-12 h-12 rounded-full border-2 overflow-hidden shadow-lg" [ngClass]="p.team === selectedTeamA ? 'bg-black border-white' : 'bg-white border-black'">
+                              <img *ngIf="p.profilePictureUrl" [src]="p.profilePictureUrl" class="w-full h-full object-cover grayscale">
+                              <span *ngIf="!p.profilePictureUrl" class="flex items-center justify-center w-full h-full font-bold text-xs" [ngClass]="p.team === selectedTeamA ? 'bg-black text-white' : 'bg-white text-black'">{{ p.name.charAt(0) }}</span>
+                           </div>
+                           <span *ngIf="p.isCaptain" class="absolute -top-1 -right-1 bg-yellow-400 text-yellow-900 text-[8px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm border border-yellow-200 z-20">C</span>
+                           <span *ngIf="p.isViceCaptain" class="absolute -top-1 -right-1 bg-gray-300 text-gray-800 text-[8px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm border border-gray-200 z-20">VC</span>
+                        </div>
+                        <div class="text-[10px] px-2 py-0.5 rounded mt-1 font-bold uppercase tracking-tighter shadow-md border border-white/20" [ngClass]="p.team === selectedTeamA ? 'bg-black text-white' : 'bg-white text-black'">{{ p.name }}</div>
+                        <div class="text-[9px] text-white font-bold drop-shadow-md mt-0.5">BAT</div>
+                     </div>
+                  </div>
+
+                  <!-- All Rounders -->
+                  <div class="flex justify-center gap-6 flex-wrap">
+                     <div *ngFor="let p of getSelectedPlayersByRole('All-Rounder')" class="flex flex-col items-center transform hover:scale-110 transition-transform cursor-pointer">
+                        <div class="relative z-10">
+                           <div class="w-12 h-12 rounded-full border-2 overflow-hidden shadow-lg" [ngClass]="p.team === selectedTeamA ? 'bg-black border-white' : 'bg-white border-black'">
+                              <img *ngIf="p.profilePictureUrl" [src]="p.profilePictureUrl" class="w-full h-full object-cover grayscale">
+                              <span *ngIf="!p.profilePictureUrl" class="flex items-center justify-center w-full h-full font-bold text-xs" [ngClass]="p.team === selectedTeamA ? 'bg-black text-white' : 'bg-white text-black'">{{ p.name.charAt(0) }}</span>
+                           </div>
+                           <span *ngIf="p.isCaptain" class="absolute -top-1 -right-1 bg-yellow-400 text-yellow-900 text-[8px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm border border-yellow-200 z-20">C</span>
+                           <span *ngIf="p.isViceCaptain" class="absolute -top-1 -right-1 bg-gray-300 text-gray-800 text-[8px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm border border-gray-200 z-20">VC</span>
+                        </div>
+                        <div class="text-[10px] px-2 py-0.5 rounded mt-1 font-bold uppercase tracking-tighter shadow-md border border-white/20" [ngClass]="p.team === selectedTeamA ? 'bg-black text-white' : 'bg-white text-black'">{{ p.name }}</div>
+                        <div class="text-[9px] text-white font-bold drop-shadow-md mt-0.5">AR</div>
+                     </div>
+                  </div>
+
+                  <!-- Bowlers -->
+                  <div class="flex justify-center gap-6 flex-wrap">
+                     <div *ngFor="let p of getSelectedPlayersByRole('Bowler')" class="flex flex-col items-center transform hover:scale-110 transition-transform cursor-pointer">
+                        <div class="relative z-10">
+                           <div class="w-12 h-12 rounded-full border-2 overflow-hidden shadow-lg" [ngClass]="p.team === selectedTeamA ? 'bg-black border-white' : 'bg-white border-black'">
+                              <img *ngIf="p.profilePictureUrl" [src]="p.profilePictureUrl" class="w-full h-full object-cover grayscale">
+                              <span *ngIf="!p.profilePictureUrl" class="flex items-center justify-center w-full h-full font-bold text-xs" [ngClass]="p.team === selectedTeamA ? 'bg-black text-white' : 'bg-white text-black'">{{ p.name.charAt(0) }}</span>
+                           </div>
+                           <span *ngIf="p.isCaptain" class="absolute -top-1 -right-1 bg-yellow-400 text-yellow-900 text-[8px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm border border-yellow-200 z-20">C</span>
+                           <span *ngIf="p.isViceCaptain" class="absolute -top-1 -right-1 bg-gray-300 text-gray-800 text-[8px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm border border-gray-200 z-20">VC</span>
+                        </div>
+                        <div class="text-[10px] px-2 py-0.5 rounded mt-1 font-bold uppercase tracking-tighter shadow-md border border-white/20" [ngClass]="p.team === selectedTeamA ? 'bg-black text-white' : 'bg-white text-black'">{{ p.name }}</div>
+                        <div class="text-[9px] text-white font-bold drop-shadow-md mt-0.5">BWL</div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </div>
+    </div>
+
+    <!-- Right Column: Dream11 Style Selection (Player List) -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <!-- Header Stats -->
+        <div class="bg-gray-800 text-white p-4 flex justify-between items-center">
+          <div>
+            <div class="text-xs text-gray-400 uppercase">Players</div>
+            <div class="text-xl font-bold">{{ (formedTeam$ | async)?.length }} <span class="text-gray-500 text-sm">/ {{ totalNeeded$ | async }}</span></div>
+          </div>
+          <!-- <div class="text-right">
+             <div class="text-xs text-gray-400 uppercase">Credits Left</div>
+             <div class="text-xl font-bold">100.0</div>
+          </div> -->
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 h-1.5">
+          <div class="bg-green-500 h-1.5 transition-all duration-300" [style.width.%]="((formedTeam$ | async)?.length || 0) / ((totalNeeded$ | async) || 1) * 100"></div>
+        </div>
+
+        <!-- Tabs -->
+        <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="center" animationDuration="0ms" class="bg-white">
+          <mat-tab *ngFor="let pos of positions" [label]="pos">
+            <div class="max-h-[600px] overflow-y-auto">
+              <div class="p-3 sticky top-0 bg-white z-10 border-b shadow-sm">
+                <button mat-stroked-button color="primary" class="w-full" (click)="addCustomPlayer(pos)">
+                  <mat-icon>person_add</mat-icon>
+                  Add New {{ pos }}
+                </button>
+              </div>
+              <div *ngFor="let player of getPlayersByPosition(pos)" 
+                   class="flex items-center justify-between p-3 border-b border-gray-100 transition-colors cursor-pointer"
+                   [class.bg-green-50]="isSelected(player)"
+                   [class.opacity-50]="isDisabled(player)"
+                   [class.hover:bg-gray-50]="!isDisabled(player)"
+                   (click)="!isDisabled(player) && togglePlayer(player)">
+                
+                <div class="flex items-center gap-3">
+                  <div class="relative">
+                    <div class="h-12 w-12 rounded-full bg-gray-200 overflow-hidden border-2" [class.border-green-500]="isSelected(player)" [class.border-transparent]="!isSelected(player)">
+                      <img *ngIf="player.profilePictureUrl" [src]="player.profilePictureUrl" class="w-full h-full object-cover">
+                      <span *ngIf="!player.profilePictureUrl" class="flex items-center justify-center h-full w-full text-gray-500 font-bold">{{ player.name.charAt(0) }}</span>
+                    </div>
+                    <mat-icon *ngIf="isSelected(player)" class="absolute -bottom-1 -right-1 text-green-600 bg-white rounded-full text-sm h-4 w-4 flex items-center justify-center">check_circle</mat-icon>
+                  </div>
+                  <div>
+                    <div class="font-bold text-gray-800 flex items-center gap-1">
+                      {{ player.name }}
+                      <span *ngIf="player.isCaptain" class="bg-yellow-400 text-yellow-900 text-[10px] font-bold px-1.5 rounded-full shadow-sm border border-yellow-200" title="Captain">C</span>
+                      <span *ngIf="player.isViceCaptain" class="bg-gray-300 text-gray-800 text-[10px] font-bold px-1.5 rounded-full shadow-sm border border-gray-200" title="Vice-Captain">VC</span>
+                    </div>
+                    <div class="text-xs text-gray-500">{{ getTeamName(player.team) }}</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button mat-icon-button color="warn" (click)="$event.stopPropagation(); deletePlayer(player)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                  <button mat-icon-button [color]="isSelected(player) ? 'warn' : 'primary'" [disabled]="isDisabled(player)" (click)="$event.stopPropagation(); togglePlayer(player)">
+                    <mat-icon>{{ isSelected(player) ? 'remove_circle_outline' : 'add_circle_outline' }}</mat-icon>
+                  </button>
+                </div>
+              </div>
+              
+              <div *ngIf="getPlayersByPosition(pos).length === 0" class="p-8 text-center text-gray-500">
+                No players found for {{ pos }}
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </div>
+    </div>
+
+  </div>
+</div>

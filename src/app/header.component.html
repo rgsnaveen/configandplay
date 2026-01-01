@@ -1,0 +1,73 @@
+<mat-toolbar class="bg-white shadow-md flex justify-between items-center px-4 md:px-8">
+  <!-- Logo and Title -->
+  <div class="flex items-center gap-3">
+    <a routerLink="/" class="flex items-center gap-2 text-xl font-bold text-gray-800">
+      <mat-icon class="text-blue-600 scale-125">sports_cricket</mat-icon>
+      <span>PlayerConfig</span>
+    </a>
+  </div>
+
+  <!-- Desktop Navigation -->
+  <nav class="hidden md:flex items-center gap-6">
+    <a
+      routerLink="/dashboard"
+      routerLinkActive="active-link"
+      class="nav-link"
+    >
+      Dashboard
+    </a>
+    <a
+      routerLink="/teams"
+      routerLinkActive="active-link"
+      class="nav-link"
+    >
+      Teams
+    </a>
+    <a
+      routerLink="/players"
+      routerLinkActive="active-link"
+      class="nav-link"
+    >
+      Players
+    </a>
+    <a
+      routerLink="/team-formation"
+      routerLinkActive="active-link"
+      class="nav-link"
+    >
+      Team Formation
+    </a>
+        <a
+      routerLink="#"
+      routerLinkActive="active-link"
+      class="nav-link"
+    >
+      Support
+    </a>
+  </nav>
+
+  <!-- Mobile Menu Button -->
+  <div class="md:hidden">
+    <button mat-icon-button (click)="toggleMobileMenu()">
+      <mat-icon>{{ isMobileMenuOpen ? 'close' : 'menu' }}</mat-icon>
+    </button>
+  </div>
+</mat-toolbar>
+
+<!-- Mobile Menu -->
+<div *ngIf="isMobileMenuOpen" class="md:hidden bg-white shadow-lg absolute top-16 left-0 w-full z-50 mobile-menu-enter border-t border-gray-100">
+  <nav class="flex flex-col p-4 gap-2">
+    <a routerLink="/dashboard" routerLinkActive="bg-blue-50 text-blue-700" (click)="toggleMobileMenu()" class="p-3 rounded-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+      Dashboard
+    </a>
+    <a routerLink="/teams" routerLinkActive="bg-blue-50 text-blue-700" (click)="toggleMobileMenu()" class="p-3 rounded-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+      Teams
+    </a>
+    <a routerLink="/players" routerLinkActive="bg-blue-50 text-blue-700" (click)="toggleMobileMenu()" class="p-3 rounded-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+      Players
+    </a>
+    <a routerLink="/team-formation" routerLinkActive="bg-blue-50 text-blue-700" (click)="toggleMobileMenu()" class="p-3 rounded-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+      Team Formation
+    </a>
+  </nav>
+</div>

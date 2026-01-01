@@ -1,0 +1,38 @@
+.nav-link {
+  @apply text-gray-600 font-medium tracking-wide transition-colors duration-300 relative py-2 px-1;
+
+  &:hover {
+    @apply text-blue-600;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    @apply bg-blue-600 transition-all duration-300 ease-in-out rounded-full;
+  }
+
+  &:hover::after {
+    width: 100%;
+  }
+
+  &.active-link {
+    @apply text-blue-600;
+    &::after {
+      width: 100%;
+    }
+  }
+}
+
+.mobile-menu-enter {
+  animation: slideDown 0.3s ease-out forwards;
+  transform-origin: top center;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
