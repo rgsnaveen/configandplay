@@ -12,6 +12,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { AddPlayerDialogComponent } from '../team-formation/add-player-dialog.component';
+import { ConfirmationDialogComponent } from '../shared/confirmation-dialog.component';
+import { InputDialogComponent } from '../shared/input-dialog.component';
 
 @Component({
   selector: 'app-players',
@@ -80,11 +82,42 @@ export class PlayersComponent implements OnInit {
   }
 
   deletePlayer(playerId: string, teamId: string) {
-    this.store.dispatch(deletePlayer({ teamId, playerId }));
+    const player = this.allPlayers.find(p => p.id === playerId);
+    const message = player 
+      ? `Are you sure you want to delete ${player.name}?` 
+      : 'Are you sure you want to delete this player?';
+
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '350px',
+      data: {
+        title: 'Delete Player',
+        message: message,
+        type: 'confirm'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.store.dispatch(deletePlayer({ teamId, playerId }));
+      }
+    });
   }
 
-  deleteAllPlayers(){
-    this.store.dispatch(deleteAllPlayers({teamId: this.teams[0].id}));
+  deleteAllPlayers() {
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '350px',
+      data: {
+        title: 'Delete All Players',
+        message: 'Are you sure you want to delete all players?',
+        type: 'confirm'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.store.dispatch(deleteAllPlayers({ teamId: this.teams[0].id }));
+      }
+    });
   }
 
   // Utility for display (optional, depending on how your Player.team refers to the team)
@@ -92,25 +125,48 @@ export class PlayersComponent implements OnInit {
     return this.teams.find(t => t.id === teamId)?.name || '';
   }
     deletePlayersByTeam(): void {
-    const teamName = prompt("Please enter the name of the team to delete:");
-
-    if (teamName) {
-      // Filter players to find matches for the entered team
-      const playersToDelete = this.dataSource.data.filter(player => this.getTeamName(player.team) === teamName);
-
-      if (playersToDelete.length === 0) {
-        alert(`No players found for team: ${teamName}`);
-        return;
+    const dialogRef = this.dialog.open(InputDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Delete Players by Team',
+        message: 'Please enter the name of the team to delete:',
+        placeholder: 'Team Name'
       }
+    });
 
-      if (confirm(`Are you sure you want to delete ${playersToDelete.length} players from team "${teamName}"?`)) {
-        // Iterate and delete each player found
-        // Note: Ideally, your backend would support a bulk delete by team endpoint.
-        playersToDelete.forEach(player => {
-          this.deletePlayer(player.id, player.team);
+    dialogRef.afterClosed().subscribe(teamName => {
+      if (teamName) {
+        // Filter players to find matches for the entered team
+        const playersToDelete = this.dataSource.data.filter(player => this.getTeamName(player.team) === teamName);
+
+        if (playersToDelete.length === 0) {
+          this.dialog.open(ConfirmationDialogComponent, {
+            width: '350px',
+            data: { title: 'No Players Found', message: `No players found for team: ${teamName}`, type: 'alert' }
+          });
+          return;
+        }
+
+        const confirmRef = this.dialog.open(ConfirmationDialogComponent, {
+          width: '350px',
+          data: {
+            title: 'Confirm Delete',
+            message: `Are you sure you want to delete ${playersToDelete.length} players from team "${teamName}"?`,
+            type: 'confirm'
+          }
+        });
+
+        confirmRef.afterClosed().subscribe(result => {
+          if (result) {
+            // Iterate and delete each player found
+            // Note: Ideally, your backend would support a bulk delete by team endpoint.
+            playersToDelete.forEach(player => {
+              this.store.dispatch(deletePlayer({ teamId: player.team, playerId: player.id }));
+            });
+          }
         });
       }
-    }
+    });
   }
 
   filterByTeam(teamId: string) {

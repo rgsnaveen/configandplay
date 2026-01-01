@@ -17,6 +17,7 @@ import { map, take, withLatestFrom } from 'rxjs/operators';
 import { Team, Player } from '../models/team.model';
 import { addTeam, addPlayer, deletePlayer as deletePlayerAction } from '../store/team.action';
 import { AddPlayerDialogComponent } from './add-player-dialog.component';
+import { ConfirmationDialogComponent } from '../shared/confirmation-dialog.component';
 
 @Component({
   selector: 'app-team-formation',
@@ -187,11 +188,22 @@ export class TeamFormationComponent implements OnInit {
   }
 
   deletePlayer(player: Player) {
-    if (confirm(`Are you sure you want to delete ${player.name}?`)) {
-      if (this.isSelected(player)) {
-        this.togglePlayer(player);
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '350px',
+      data: {
+        title: 'Delete Player',
+        message: `Are you sure you want to delete ${player.name}?`,
+        type: 'confirm'
       }
-      this.store.dispatch(deletePlayerAction({ teamId: player.team, playerId: player.id }));
-    }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        if (this.isSelected(player)) {
+          this.togglePlayer(player);
+        }
+        this.store.dispatch(deletePlayerAction({ teamId: player.team, playerId: player.id }));
+      }
+    });
   }
 }
